@@ -1,0 +1,55 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const posts = (await getCollection("blog")).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const byTag = new Map<string, typeof posts>();
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    const list = byTag.get(tag) ?? [];
+    list.push(post);
+    byTag.set(tag, list);
+  }
+}
+const entries = Array.from(byTag.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+---
+
+<BaseLayout title="Tags" description="Browse blog posts by tag.">
+  <section class="page-section">
+    <div class="container container--narrow">
+      <a href="/blog" class="back-link">← All posts</a>
+
+      <header class="page-header">
+        <span class="section-label">Tags</span>
+        <h1 class="page-title">Browse by tag</h1>
+      </header>
+
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        {
+          entries.map(([tag, tagPosts]) => (
+            <div class="stack-card">
+              <h2 class="stack-label" style="margin-bottom: 0.75rem;">
+                {tag} ({tagPosts.length})
+              </h2>
+              <ul style="margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.4rem;">
+                {tagPosts.map((p) => (
+                  <li>
+                    <a href={`/blog/${p.id}`} style="color: var(--accent); font-weight: 500;">
+                      {p.data.title}
+                    </a>
+                    <span style="font-family: var(--mono); font-size: 0.78rem; color: var(--text-faint); margin-left: 0.5rem;">
+                      {p.data.date.toISOString().slice(0, 10)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

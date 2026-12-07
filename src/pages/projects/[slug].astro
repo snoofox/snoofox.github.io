@@ -1,0 +1,67 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects");
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, summary, category, tools, year, image, repo, live } = project.data;
+---
+
+<BaseLayout title={title} description={summary}>
+  <article class="page-section">
+    <div class="container container--narrow">
+      <a href="/projects" class="back-link">← All projects</a>
+
+      <header class="page-header">
+        <span class="section-label">{category} · {year}</span>
+        <h1 class="page-title">{title}</h1>
+        <p class="page-subtitle">{summary}</p>
+
+        <div class="tag-row" style="margin-top: 1rem;">
+          {tools.map((t) => <span class="tag">{t}</span>)}
+        </div>
+
+        <div class="detail-actions">
+          {
+            repo && (
+              <a href={repo} target="_blank" rel="noopener noreferrer" class="btn btn--primary">
+                View Source ↗
+              </a>
+            )
+          }
+          {
+            live && (
+              <a href={live} target="_blank" rel="noopener noreferrer" class="btn">
+                {live.includes("play.google.com") ? "Google Play ↗" : "Live Demo ↗"}
+              </a>
+            )
+          }
+        </div>
+      </header>
+
+      {
+        image && (
+          <div class="detail-cover">
+            <img src={image} alt={`${title} preview`} />
+          </div>
+        )
+      }
+
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>

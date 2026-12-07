@@ -1,0 +1,16 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../data/site";
+---
+
+<BaseLayout title={SITE.title} description={SITE.description}>
+  <section class="hero">
+    <div class="avatar-wrap">
+      <img src={SITE.avatar} alt={SITE.title} class="avatar" />
+    </div>
+
+    <p class="hero-bio">
+      I turn coffee ☕ into code, use tabs over spaces, and never broke production.
+    </p>
+  </section>
+</BaseLayout>

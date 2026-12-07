@@ -1,0 +1,115 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const posts = (await getCollection("blog")).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
+
+const formatDate = (d: Date) =>
+  d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+
+const getSummary = (post: (typeof posts)[number]) =>
+  post.data.description ||
+  (post.body ?? "").replace(/[#*_`>\[\]]/g, "").trim().slice(0, 140) + "…";
+---
+
+<BaseLayout title="Blog" description="Notes, poetry, and technical writing by Ashwin.">
+  <section class="page-section">
+    <div class="container">
+      <header class="page-header">
+        <h1 class="page-title">Blog</h1>
+      </header>
+
+      <div class="search-box">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          id="blog-search"
+          type="search"
+          class="search-input"
+          placeholder="Search posts by title or tag..."
+          aria-label="Search blog posts"
+        />
+      </div>
+
+      <div class="filter-bar">
+        <button type="button" class="filter-btn is-active" data-tag="all">All</button>
+        {
+          allTags.map((tag) => (
+            <button type="button" class="filter-btn" data-tag={tag.toLowerCase()}>
+              {tag}
+            </button>
+          ))
+        }
+        <a href="/tags" class="filter-btn" style="margin-left: auto;">Browse all tags →</a>
+      </div>
+
+      <div class="post-list" id="post-list">
+        {
+          posts.map((post) => {
+            const summary = getSummary(post);
+            return (
+              <a
+                href={`/blog/${post.id}`}
+                class:list={["post-card", { "post-card--fill": post.data.style === "fill" }]}
+                data-title={post.data.title.toLowerCase()}
+                data-tags={post.data.tags.map((t) => t.toLowerCase()).join(",")}
+              >
+                <div class="post-meta">{formatDate(post.data.date)}</div>
+                <h2 class="post-title">{post.data.title}</h2>
+                <p class="post-desc">{summary}</p>
+                <div class="tag-row">
+                  {post.data.tags.map((t) => (
+                    <span class="tag">{t}</span>
+                  ))}
+                </div>
+              </a>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const input = document.getElementById("blog-search");
+    const tagButtons = document.querySelectorAll(".filter-btn[data-tag]");
+    const cards = document.querySelectorAll("#post-list .post-card");
+    let activeTag = "all";
+
+    function applyFilter() {
+      const q = (input?.value || "").trim().toLowerCase();
+      cards.forEach((card) => {
+        const title = card.getAttribute("data-title") || "";
+        const tags = card.getAttribute("data-tags") || "";
+        const matchesQuery = !q || title.includes(q) || tags.includes(q);
+        const matchesTag = activeTag === "all" || tags.split(",").includes(activeTag);
+        card.style.display = matchesQuery && matchesTag ? "flex" : "none";
+      });
+    }
+
+    input?.addEventListener("input", applyFilter);
+
+    tagButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTag = btn.getAttribute("data-tag") || "all";
+        tagButtons.forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        applyFilter();
+      });
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const paramTag = params.get("tag")?.toLowerCase();
+    if (paramTag) {
+      const target = Array.from(tagButtons).find((b) => b.getAttribute("data-tag") === paramTag);
+      target?.click();
+    }
+  })();
+</script>

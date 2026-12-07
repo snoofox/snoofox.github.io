@@ -1,0 +1,61 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE, STACK_GROUPS, TIMELINE } from "../data/site";
+---
+
+<BaseLayout title="About" description="About Ashwin — software engineer.">
+  <section class="page-section">
+    <div class="container">
+      <header class="page-header">
+        <h1 class="page-title">About Me</h1>
+      </header>
+
+      <div class="about-hero">
+        <div>
+          <p style="margin: 0 0 0.85rem; font-size: 1.05rem;">
+            hey. i'm <strong>ashwin</strong> (<code style="font-family: var(--mono); font-size: 0.9em; padding: 0.12rem 0.35rem; border-radius: 5px; background: var(--code-bg); border: 1px solid var(--border);">@snoofox</code>)
+          </p>
+          <p style="margin: 0 0 0.85rem; color: var(--text-muted);">
+            i build things that shouldn't quite work, but somehow do.
+          </p>
+          <p style="margin: 0; color: var(--text-muted);">
+            currently writing code in <strong>TypeScript</strong> · <strong>Go</strong> · <strong>Python</strong>
+          </p>
+        </div>
+
+        <img src={SITE.avatar} alt={SITE.title} class="about-avatar" />
+      </div>
+
+      <span class="section-label">Tech Stack</span>
+      <div class="stack-grid">
+        {
+          STACK_GROUPS.map((group) => (
+            <div class="stack-card">
+              <h3 class="stack-label">{group.label}</h3>
+              <div class="stack-pills">
+                {group.items.map((item) => (
+                  <span class="stack-pill">{item}</span>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <span class="section-label">Timeline</span>
+      <div class="timeline">
+        {
+          TIMELINE.map((item) => (
+            <div class="timeline-item">
+              <span class="timeline-dot" aria-hidden="true" />
+              <div class="timeline-period">{item.period}</div>
+              <h3 class="timeline-title">{item.title}</h3>
+              <div class="timeline-subtitle">{item.subtitle}</div>
+              <p class="timeline-desc">{item.description}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

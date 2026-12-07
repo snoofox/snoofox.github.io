@@ -1,0 +1,90 @@
+---
+import { SITE } from "../data/site";
+
+const pathname = Astro.url.pathname;
+const isActive = (prefix: string) =>
+  pathname === prefix || pathname.startsWith(prefix + "/");
+---
+
+<header class="nav-wrap">
+  <div class="container">
+    <nav class="nav" aria-label="Primary">
+      <a href="/" class="nav-brand">{SITE.title}</a>
+
+      <div class="nav-right">
+        <div id="nav-links" class="nav-links">
+          <a href="/projects" class:list={["nav-link", { "is-active": isActive("/projects") }]}>
+            Projects
+          </a>
+          <a href="/blog" class:list={["nav-link", { "is-active": isActive("/blog") || isActive("/tags") }]}>
+            Blog
+          </a>
+          <a href="/about" class:list={["nav-link", { "is-active": isActive("/about") }]}>
+            About
+          </a>
+        </div>
+
+        <button
+          id="theme-toggle"
+          type="button"
+          class="icon-btn"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        >
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+
+        <button
+          id="nav-toggle"
+          type="button"
+          class="icon-btn nav-mobile-toggle"
+          aria-label="Toggle menu"
+          aria-expanded="false"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    const root = document.documentElement;
+    const toggle = document.getElementById("theme-toggle");
+    const moon = document.getElementById("icon-moon");
+    const sun = document.getElementById("icon-sun");
+
+    function syncIcons() {
+      const dark = root.getAttribute("data-theme") === "dark";
+      if (moon) moon.style.display = dark ? "none" : "block";
+      if (sun) sun.style.display = dark ? "block" : "none";
+    }
+
+    syncIcons();
+
+    toggle?.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem("theme", next);
+      } catch {}
+      syncIcons();
+    });
+
+    const navToggle = document.getElementById("nav-toggle");
+    const navLinks = document.getElementById("nav-links");
+    navToggle?.addEventListener("click", () => {
+      const open = navLinks?.classList.toggle("is-open");
+      navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  })();
+</script>

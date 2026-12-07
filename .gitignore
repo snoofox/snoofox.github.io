@@ -1,6 +1,5 @@
-# Ruby Gems
-*.gem
-
-# Design Files
-*.psd
-*.ai
+dist/
+.astro/
+node_modules/
+.DS_Store
+.env*

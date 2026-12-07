@@ -1,0 +1,14 @@
+---
+import SocialLinks from "./SocialLinks.astro";
+import { SITE } from "../data/site";
+---
+
+<footer class="footer">
+  <div class="container">
+    <SocialLinks />
+    <p class="footer-text">
+      with ❤️ by <strong>{SITE.title}</strong> · built with{" "}
+      <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a>
+    </p>
+  </div>
+</footer>
